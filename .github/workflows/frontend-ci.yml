@@ -1,0 +1,60 @@
+name: Marina Stores - Frontend CI
+
+on:
+        push:
+                branches:
+                        -main
+                        -master
+                paths: 
+                - "frontend/**"
+                - "github/workflows/frontend-ci.yml"
+        pull_request:
+                branches:
+                        -main
+                        -master
+                paths:
+                        - "frontend/**"
+                        - ".github/workflows/frontend-ci.yml"
+
+                workflow_dispatch:
+
+permissions:
+        contents: read
+
+concurrency:
+        group: frontend-ci-${{ github.ref }}
+        cancel-in-progress: true
+
+jobs:
+        frontend-build:
+                name: Frontend Lint and Build
+                cancel-in-progress: ubuntu-latest
+
+        # Activate when the npm lockfile is introduced
+if: ${{ hashFiles('frontend/package-lock.json') != '' }}
+
+        defaults:
+                run:
+                        working-directory: frontend
+        steps:
+                -name: Checkout repository
+                users: actions/checkout@v7
+
+                -name: set up Node.js
+                uses: actions/setup-node@v7
+                with:
+                        node-version: "24"
+                        cache: npm
+                        cache-dependency-path: frontend/package-lock.json
+
+               -name: install dependencies
+               run: npm ci
+
+               -name: Run ESLint
+               run: npm run lint
+
+               -name: Build production application
+               run: npm run build
+
+
+
