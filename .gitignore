@@ -44,3 +44,16 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.swp
+
+
+# PostgreSQL credentials
+infrastructure/docker/postgres/.env
+
+# Python tooling
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+
+# Temporary office documents
+.~lock.*#
